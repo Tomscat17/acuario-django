@@ -1,0 +1,12 @@
+# Ignorar el entorno virtual (pesa mucho y es específico de tu PC)
+venv/
+env/
+.env
+
+# Ignorar archivos de caché de Python
+__pycache__/
+*.pyc
+
+# Opcional: Si quieres que tu amigo tenga TU MISMA base de datos y fotos, 
+# NO pongas db.sqlite3 ni media/ aquí.
+# Si fuera un proyecto profesional, estos sí se ignorarían.

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Acuario Garbo | Pasión por el Aquascaping</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        :root { --primary-color: #006994; --accent-color: #00b4d8; --bg-gradient-start: #f0f8ff; --bg-gradient-end: #e0f7fa; }
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%); min-height: 100vh; color: #333; }
+        .navbar-glass { background: rgba(0, 45, 70, 0.95); backdrop-filter: blur(10px); border-bottom: 3px solid var(--accent-color); }
+        .hero-section { background: url('https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?q=80&w=2000&auto=format&fit=crop') no-repeat center center; background-size: cover; height: 300px; position: relative; border-radius: 0 0 50px 50px; margin-bottom: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .hero-overlay { background: rgba(0,0,0,0.5); height: 100%; width: 100%; border-radius: 0 0 50px 50px; display: flex; align-items: center; justify-content: center; flex-direction: column; color: white; text-align: center; }
+        .card-product { border: none; border-radius: 15px; background: rgba(255, 255, 255, 0.9); box-shadow: 0 5px 15px rgba(0, 100, 150, 0.08); transition: all 0.3s ease; overflow: hidden; cursor: pointer; }
+        .card-product:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0, 100, 150, 0.2); }
+        .card-img-wrapper { overflow: hidden; height: 220px; position: relative; }
+        .card-img-top { height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .card-product:hover .card-img-top { transform: scale(1.1); }
+        .footer { background-color: #002d46; color: white; padding: 40px 0 20px 0; margin-top: 60px; border-top: 5px solid var(--accent-color); }
+        .social-icon { font-size: 1.5rem; color: white; margin-right: 15px; transition: color 0.3s; }
+        .social-icon:hover { color: var(--accent-color); }
+        .carrito-float { position: fixed; bottom: 30px; right: 30px; z-index: 990; background: linear-gradient(45deg, #11998e, #38ef7d); border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.3); border-radius: 50px; padding: 15px 25px; font-weight: bold; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);} }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-glass sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold fs-4" href="/"><i class="bi bi-water"></i> Acuario Garbo</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item">
+                <a class="btn btn-outline-info text-white fw-bold mx-2 border-2 rounded-pill" href="/calculadora">
+                    <i class="bi bi-activity"></i> Lab. Compatibilidad
+                </a>
+            </li>
+            <li class="nav-item d-none d-lg-block">
+                <button class="btn btn-outline-info border-0 text-white position-relative" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCarrito">
+                    <i class="bi bi-cart3 fs-4"></i>
+                    <span id="desktop-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">0</span>
+                </button>
+            </li>
+        </ul>
+    </div>
+    <button class="btn btn-outline-info d-lg-none border-0 text-white ms-auto" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCarrito">
+        <i class="bi bi-cart3 fs-3"></i> <span id="mobile-count" class="badge bg-danger rounded-pill">0</span>
+    </button>
+  </div>
+</nav>
+
+<header class="hero-section">
+    <div class="hero-overlay px-3">
+        <h1 class="display-4 fw-bold">El mundo acuático en tu hogar</h1>
+        <p class="lead">Peces exóticos, sustratos y todo para tu ecosistema.</p>
+        <div class="mt-3">
+            <a href="#catalogo" class="btn btn-info btn-lg text-white rounded-pill shadow px-4">Ver Catálogo</a>
+            </div>
+    </div>
+</header>
+
+<div class="container" id="catalogo">
+    <div class="row">
+        <div class="col-md-3 mb-5">
+            <h5 class="fw-bold mb-3 text-primary"><i class="bi bi-grid-fill"></i> Explorar</h5>
+            <div class="list-group list-group-flush mb-4">
+                <a href="/" class="list-group-item list-group-item-action {% if not filtro_actual %}active bg-primary text-white{% endif %} rounded-3 mb-1">Todo el catálogo</a>
+                {% for cat in categorias %}
+                <a href="?categoria={{ cat.id }}" class="list-group-item list-group-item-action {% if filtro_actual == cat.id %}active bg-primary text-white{% endif %} rounded-3 mb-1">{{ cat.nombre }}</a>
+                {% endfor %}
+            </div>
+            
+            <div class="card border-0 bg-primary text-white text-center p-3 rounded-4 shadow-sm mb-3 position-relative overflow-hidden">
+                <i class="bi bi-tsunami position-absolute start-0 bottom-0 text-white-50" style="font-size: 5rem; opacity: 0.2; transform: translate(-20%, 20%);"></i>
+                <h5 class="fw-bold z-1 position-relative">¿Acuario Nuevo?</h5>
+                <p class="small z-1 position-relative">Calcula los litros y la compatibilidad gratis.</p>
+                <a href="/calculadora" class="btn btn-light text-primary fw-bold rounded-pill w-100 z-1 position-relative stretched-link"><i class="bi bi-calculator"></i> Ir al Lab</a>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="row mb-5 justify-content-center">
+                <div class="col-md-10">
+                    <form method="GET" class="position-relative">
+                        {% if filtro_actual %}<input type="hidden" name="categoria" value="{{ filtro_actual }}">{% endif %}
+                        <input class="form-control form-control-lg rounded-pill ps-5 shadow-sm border-0 py-3" type="search" name="q" placeholder="¿Qué buscas? Ej: Betta, Arena..." value="{{ busqueda_actual|default:'' }}">
+                        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted fs-5"></i>
+                        {% if busqueda_actual %}<a href="/" class="position-absolute top-50 end-0 translate-middle-y me-3 text-danger fs-5"><i class="bi bi-x-circle-fill"></i></a>{% endif %}
+                    </form>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                {% if not productos %}
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-droplet-half display-1 text-muted"></i>
+                        <h3 class="mt-3 text-muted">No encontramos resultados</h3>
+                        <a href="/" class="btn btn-outline-primary mt-2">Ver todo</a>
+                    </div>
+                {% endif %}
+
+                {% for p in productos %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-product h-100" onclick="abrirModalDetalle('{{ p.nombre }}', '{{ p.descripcion|escapejs }}', '{{ p.precio }}', '{{ p.naturaleza }}', '{% if p.imagen %}{{ p.imagen.url }}{% endif %}')">
+                        {% if p.naturaleza == 'PACIFICA' %}<span class="badge bg-success position-absolute top-0 end-0 m-3 shadow-sm">Pacífico</span>{% elif p.naturaleza == 'AGRESIVA' %}<span class="badge bg-danger position-absolute top-0 end-0 m-3 shadow-sm">Agresivo</span>{% endif %}
+                        <div class="card-img-wrapper">
+                            {% if p.imagen %}<img src="{{ p.imagen.url }}" class="card-img-top" alt="{{ p.nombre }}">{% else %}<div class="bg-secondary text-white h-100 d-flex align-items-center justify-content-center"><i class="bi bi-camera-fill h1"></i></div>{% endif %}
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <small class="text-uppercase text-info fw-bold mb-1" style="font-size: 0.7rem;">{{ p.categoria.nombre }}</small>
+                            <h5 class="card-title fw-bold text-dark">{{ p.nombre }}</h5>
+                            <p class="card-text text-muted small flex-grow-1">{{ p.descripcion|truncatechars:80 }}</p>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <h4 class="mb-0 fw-bold text-primary">${{ p.precio }}</h4>
+                                <span class="btn btn-sm btn-outline-secondary rounded-pill">Ver detalles</span>
+                            </div>
+                            <div class="input-group mt-3" onclick="event.stopPropagation()">
+                                <input type="number" id="qty-{{ p.id }}" class="form-control text-center border-primary" value="1" min="1" max="20" style="max-width: 60px;">
+                                <button class="btn btn-primary w-100 flex-grow-1 btn-add-cart" onclick="agregarAlCarrito(event, {{ p.id }}, '{{ p.nombre }}', {{ p.precio }})">
+                                    Añadir <i class="bi bi-cart-plus-fill ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h5 class="fw-bold text-info mb-3">Acuario Garbo</h5>
+                <p class="small text-white-50">Expertos en vida acuática. Llevamos el ecosistema perfecto a la puerta de tu casa.</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5 class="fw-bold text-info mb-3">Contacto</h5>
+                <ul class="list-unstyled text-white-50">
+                    <li class="mb-2"><i class="bi bi-geo-alt-fill me-2"></i> Valdivia, Chile</li>
+                    <li class="mb-2"><i class="bi bi-whatsapp me-2"></i> +56 9 47480054</li>
+                    <li class="mb-2"><i class="bi bi-envelope-fill me-2"></i> contacto@acuariogarbo.cl</li>
+                </ul>
+            </div>
+            <div class="col-md-4 mb-4 text-center text-md-start">
+                <h5 class="fw-bold text-info mb-3">Síguenos</h5>
+                <div>
+                    <a href="https://www.instagram.com/garbo.cl?utm_source=qr&igsh=MXI2dXNqOXRsNnBmag%3D%3D" class="social-icon"><i class="bi bi-instagram"></i></a>
+                    <a href="#" class="social-icon"><i class="bi bi-facebook"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4 pt-3 border-top border-secondary">
+            <div class="col-12 text-center text-white-50 small">&copy; 2026 Acuario Garbo. Todos los derechos reservados.</div>
+        </div>
+    </div>
+</footer>
+
+<div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+      <div class="modal-body p-0">
+        <div id="modal-img-container" class="bg-light position-relative" style="height: 250px;">
+            <img id="modal-img" src="" class="w-100 h-100 object-fit-cover" alt="Producto">
+            <button type="button" class="btn-close position-absolute top-0 end-0 m-3 bg-white p-2" data-bs-dismiss="modal" aria-label="Close"></button>
+            <span id="modal-badge" class="badge position-absolute bottom-0 start-0 m-3 fs-6 shadow"></span>
+        </div>
+        <div class="p-4">
+            <h3 class="fw-bold mb-1" id="modal-title">Nombre Producto</h3>
+            <h4 class="text-primary fw-bold mb-3" id="modal-price">$0</h4>
+            <hr>
+            <h6 class="text-uppercase text-muted small fw-bold">Descripción Completa</h6>
+            <p class="text-secondary" id="modal-desc">Descripción aquí...</p>
+            <div class="alert alert-info d-flex align-items-center" role="alert">
+                <i class="bi bi-truck me-2 fs-4"></i><div>Envíos a todo Chile. Empaque seguro garantizado.</div>
+            </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 p-3 bg-light"><button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cerrar</button></div>
+    </div>
+  </div>
+</div>
+
+<button class="btn btn-success btn-lg carrito-float" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCarrito">
+    <i class="bi bi-bag-check-fill"></i> <span class="d-none d-md-inline ms-2">Mi Pedido</span> 
+    <span class="badge bg-white text-success ms-1 rounded-pill" id="float-count">0</span>
+</button>
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasCarrito" aria-labelledby="offcanvasLabel">
+  <div class="offcanvas-header bg-primary text-white">
+    <h5 class="offcanvas-title"><i class="bi bi-cart3"></i> Tu Ecosistema</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column bg-light">
+    <div id="carrito-items" class="flex-grow-1 overflow-auto"></div>
+    <div class="border-top pt-3 mt-3 bg-white p-3 rounded shadow-sm">
+        <div class="d-flex justify-content-between h5 mb-3"><span>Total estimado:</span><span class="fw-bold text-primary" id="carrito-total">$0</span></div>
+        <div class="mb-3">
+            <label for="direccionEnvio" class="form-label fw-bold small text-muted">📍 Dirección de Envío (Obligatorio)</label>
+            <textarea class="form-control bg-light" id="direccionEnvio" rows="2" placeholder="Calle, número, comuna, ciudad..."></textarea>
+            <div id="error-direccion" class="text-danger small mt-1 d-none"><i class="bi bi-exclamation-circle"></i> Debes ingresar tu dirección para el envío.</div>
+        </div>
+        <button class="btn btn-success w-100 py-3 fw-bold shadow" onclick="checkoutWhatsapp()"><i class="bi bi-whatsapp fs-5"></i> Confirmar Pedido</button>
+        <button class="btn btn-link text-danger w-100 btn-sm mt-2 text-decoration-none" onclick="vaciarCarrito()">Vaciar carrito</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let carrito = JSON.parse(localStorage.getItem('acuario_carrito')) || [];
+    let direccionGuardada = localStorage.getItem('acuario_direccion') || "";
+    document.getElementById('direccionEnvio').value = direccionGuardada;
+    renderizarCarrito();
+
+    // MODIFICADO: Agregamos 'event' para manipular el botón
+    function agregarAlCarrito(event, id, nombre, precio) {
+        let inputQty = document.getElementById(`qty-${id}`);
+        let cantidad = parseInt(inputQty ? inputQty.value : 1);
+        let existente = carrito.find(item => item.id === id);
+
+        if (existente) {
+            existente.cantidad += cantidad;
+        } else {
+            carrito.push({ id, nombre, precio, cantidad });
+        }
+        guardarYRenderizar();
+        
+        // --- NUEVO COMPORTAMIENTO: NO ABRIR CARRITO ---
+        // Solo cambiamos el botón temporalmente para dar feedback visual
+        let btn = event.currentTarget; // El botón que se presionó
+        let originalHTML = btn.innerHTML;
+        
+        btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> ¡Listo!';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-success');
+        
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-primary');
+        }, 1500);
+    }
+
+    function cambiarCantidad(id, cambio) {
+        let item = carrito.find(item => item.id === id);
+        if (item) {
+            item.cantidad += cambio;
+            if (item.cantidad <= 0) { eliminarItem(id); return; }
+        }
+        guardarYRenderizar();
+    }
+
+    function eliminarItem(id) {
+        carrito = carrito.filter(item => item.id !== id);
+        guardarYRenderizar();
+    }
+
+    function vaciarCarrito() {
+        if(confirm("¿Vaciar todo el carrito?")) {
+            carrito = [];
+            guardarYRenderizar();
+        }
+    }
+
+    function guardarYRenderizar() {
+        localStorage.setItem('acuario_carrito', JSON.stringify(carrito));
+        renderizarCarrito();
+    }
+
+    function renderizarCarrito() {
+        const contenedor = document.getElementById('carrito-items');
+        const totalEl = document.getElementById('carrito-total');
+        const countFloat = document.getElementById('float-count');
+        const countMobile = document.getElementById('mobile-count');
+        const countDesktop = document.getElementById('desktop-count');
+
+        let totalItems = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+        
+        if(countFloat) countFloat.innerText = totalItems;
+        if(countMobile) countMobile.innerText = totalItems;
+        if(countDesktop) countDesktop.innerText = totalItems;
+
+        let totalDinero = carrito.reduce((acc, item) => acc + (item.precio * item.cantidad), 0);
+        if(totalEl) totalEl.innerText = `$${totalDinero.toLocaleString('es-CL')}`;
+
+        if (carrito.length === 0) {
+            contenedor.innerHTML = `<div class="text-center mt-5 text-muted"><i class="bi bi-basket display-1 opacity-25"></i><p class="mt-3">Aún no tienes peces aquí.</p></div>`;
+            return;
+        }
+
+        let html = '<ul class="list-group list-group-flush bg-transparent">';
+        carrito.forEach(item => {
+            html += `
+                <li class="list-group-item d-flex justify-content-between align-items-center p-2 bg-transparent border-bottom">
+                    <div class="ms-2 me-auto">
+                        <div class="fw-bold text-dark">${item.nombre}</div>
+                        <div class="small text-muted">$${item.precio} c/u</div>
+                    </div>
+                    <div class="d-flex align-items-center bg-white rounded-pill border px-2 py-1">
+                        <button class="btn btn-sm btn-link text-decoration-none p-0 text-dark" onclick="cambiarCantidad(${item.id}, -1)">-</button>
+                        <span class="mx-2 fw-bold small">${item.cantidad}</span>
+                        <button class="btn btn-sm btn-link text-decoration-none p-0 text-dark" onclick="cambiarCantidad(${item.id}, 1)">+</button>
+                    </div>
+                    <button class="btn btn-sm text-danger ms-2" onclick="eliminarItem(${item.id})"><i class="bi bi-trash"></i></button>
+                </li>`;
+        });
+        html += '</ul>';
+        contenedor.innerHTML = html;
+    }
+
+    function abrirModalDetalle(nombre, descripcion, precio, naturaleza, imagenUrl) {
+        document.getElementById('modal-title').innerText = nombre;
+        document.getElementById('modal-desc').innerText = descripcion;
+        document.getElementById('modal-price').innerText = '$' + precio;
+        
+        let imgEl = document.getElementById('modal-img');
+        if (imagenUrl) { imgEl.src = imagenUrl; imgEl.parentElement.style.display = 'block'; } else { imgEl.parentElement.style.display = 'none'; }
+
+        let badgeEl = document.getElementById('modal-badge');
+        badgeEl.className = 'badge position-absolute bottom-0 start-0 m-3 fs-6 shadow';
+        if (naturaleza === 'PACIFICA') { badgeEl.classList.add('bg-success'); badgeEl.innerText = 'Pacífico'; badgeEl.style.display = 'inline-block'; } 
+        else if (naturaleza === 'AGRESIVA') { badgeEl.classList.add('bg-danger'); badgeEl.innerText = 'Agresivo'; badgeEl.style.display = 'inline-block'; } 
+        else { badgeEl.style.display = 'none'; }
+
+        let myModal = new bootstrap.Modal(document.getElementById('productModal'));
+        myModal.show();
+    }
+
+    function checkoutWhatsapp() {
+        if (carrito.length === 0) return;
+        let direccion = document.getElementById('direccionEnvio').value.trim();
+        let errorDiv = document.getElementById('error-direccion');
+        
+        if (direccion === "") { errorDiv.classList.remove('d-none'); document.getElementById('direccionEnvio').focus(); return; } 
+        else { errorDiv.classList.add('d-none'); localStorage.setItem('acuario_direccion', direccion); }
+
+        let mensaje = "Hola Acuario Garbo! 🌊 Me interesa este pedido con despacho:\n\n";
+        let total = 0;
+        carrito.forEach(item => {
+            let sub = item.precio * item.cantidad;
+            total += sub;
+            mensaje += `🔹 ${item.cantidad}x ${item.nombre} ($${sub.toLocaleString('es-CL')})\n`;
+        });
+        mensaje += `\n💰 *TOTAL PRODUCTOS: $${total.toLocaleString('es-CL')}*\n`;
+        mensaje += `------------------------------\n`;
+        mensaje += `🚚 *Dirección de Envío:*\n${direccion}`;
+        
+        let telefono = "56944828673"; 
+        window.open(`https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`, '_blank');
+    }
+</script>
+
+</body>
+</html>
