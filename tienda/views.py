@@ -46,12 +46,24 @@ def calculadora_acuario(request):
                 mi_acuario['peces'].append(int(pez_id))
             request.session['mi_acuario'] = mi_acuario
     
-    # C. Eliminar Pez (NUEVO)
+    # C. Eliminar Pez (VERSIÓN MASIVA)
     if request.method == 'POST' and 'eliminar_pez' in request.POST:
         pez_id_eliminar = int(request.POST.get('eliminar_pez'))
-        if pez_id_eliminar in mi_acuario['peces']:
-            mi_acuario['peces'].remove(pez_id_eliminar) # Remueve solo la primera ocurrencia
-            request.session['mi_acuario'] = mi_acuario
+        cantidad_a_borrar = int(request.POST.get('cantidad_eliminar', 1)) # Recibe cuánto borrar
+        
+        # Contamos cuántos de este tipo hay realmente
+        cantidad_actual = mi_acuario['peces'].count(pez_id_eliminar)
+        
+        # Evitamos borrar más de los que existen (seguridad)
+        borrar_real = min(cantidad_a_borrar, cantidad_actual)
+
+        for _ in range(borrar_real):
+            mi_acuario['peces'].remove(pez_id_eliminar)
+            
+        request.session['mi_acuario'] = mi_acuario
+        
+        # Truco: Redirigimos con un ancla (#resultados) para que baje solo
+        return redirect('/calculadora/#resultados')
 
     # D. Limpiar Todo
     if request.GET.get('limpiar'):
