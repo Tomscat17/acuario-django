@@ -127,3 +127,7 @@ CSRF_TRUSTED_ORIGINS = [
     'https://*.ngrok-free.dev',
     'https://canonlike-plumply-laure.ngrok-free.dev', # Tu URL específica de hoy
 ]
+
+LOGIN_REDIRECT_URL = '/panel/'
+LOGIN_URL = '/login/'
+LOGOUT_REDIRECT_URL = '/'

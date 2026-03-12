@@ -1,10 +1,13 @@
-from django.shortcuts import render, redirect
+from django.contrib.admin.views.decorators import staff_member_required
+from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from .models import Producto, Categoria
+from .forms import ProductoForm, CategoriaForm
+from django.core.paginator import Paginator
 
 # --- VISTA 1: CATÁLOGO (Sin cambios) ---
 def catalogo(request):
-    productos = Producto.objects.filter(disponible=True)
+    productos = Producto.objects.all()
     categorias = Categoria.objects.all()
     categoria_id = request.GET.get('categoria')
     if categoria_id:
@@ -146,3 +149,98 @@ def calculadora_acuario(request):
         'alertas': alertas,
         'info': info
     })
+
+# 1. Ver todos los productos en una tabla
+# --- REEMPLAZA TU panel_admin ACTUAL CON ESTO ---
+@staff_member_required(login_url='/login/')
+def panel_admin(request):
+    query = request.GET.get('q', '')
+    if query:
+        lista_productos = Producto.objects.filter(nombre__icontains=query).order_by('-id')
+    else:
+        lista_productos = Producto.objects.all().order_by('-id')
+
+    # PAGINACIÓN: Mostrar 10 productos por página
+    paginator = Paginator(lista_productos, 10) 
+    page_number = request.GET.get('page')
+    productos_paginados = paginator.get_page(page_number)
+
+    total_productos = Producto.objects.count()
+    activos = Producto.objects.filter(disponible=True).count()
+    agotados = total_productos - activos
+
+    context = {
+        'productos': productos_paginados, # Pasamos los paginados en vez de todos
+        'total_productos': total_productos,
+        'activos': activos,
+        'agotados': agotados,
+        'query': query
+    }
+    return render(request, 'tienda/panel_admin.html', context)
+
+# --- AGREGA ESTA NUEVA VISTA DEBAJO ---
+@staff_member_required(login_url='/login/')
+def producto_toggle_disponible(request, pk):
+    if request.method == 'POST':
+        producto = get_object_or_404(Producto, pk=pk)
+        # Invertimos el valor (Si es True pasa a False, y viceversa)
+        producto.disponible = not producto.disponible
+        producto.save()
+    return redirect('panel_admin')
+
+# 2. Crear Producto
+@staff_member_required(login_url='/login/')
+def producto_crear(request):
+    if request.method == 'POST':
+        form = ProductoForm(request.POST, request.FILES) # request.FILES es vital para las imágenes
+        if form.is_valid():
+            form.save()
+            return redirect('panel_admin')
+    else:
+        form = ProductoForm()
+    return render(request, 'tienda/formulario_producto.html', {'form': form, 'accion': 'Crear Nuevo'})
+
+# 3. Editar Producto
+@staff_member_required(login_url='/login/')
+def producto_editar(request, pk):
+    producto = get_object_or_404(Producto, pk=pk)
+    if request.method == 'POST':
+        form = ProductoForm(request.POST, request.FILES, instance=producto)
+        if form.is_valid():
+            form.save()
+            return redirect('panel_admin')
+    else:
+        form = ProductoForm(instance=producto)
+    return render(request, 'tienda/formulario_producto.html', {'form': form, 'accion': 'Editar', 'producto': producto})
+
+# 4. Eliminar Producto
+@staff_member_required(login_url='/login/')
+def producto_eliminar(request, pk):
+    producto = get_object_or_404(Producto, pk=pk)
+    if request.method == 'POST':
+        producto.delete()
+        return redirect('panel_admin')
+    return render(request, 'tienda/confirmar_eliminar.html', {'producto': producto})
+
+@staff_member_required(login_url='/login/')
+def panel_categorias(request):
+    categorias = Categoria.objects.all()
+    
+    # Manejamos la creación directamente en la misma página para que sea más rápido
+    if request.method == 'POST':
+        form = CategoriaForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('panel_categorias')
+    else:
+        form = CategoriaForm()
+        
+    return render(request, 'tienda/panel_categorias.html', {'categorias': categorias, 'form': form})
+
+@staff_member_required(login_url='/login/')
+def categoria_eliminar(request, pk):
+    categoria = get_object_or_404(Categoria, pk=pk)
+    if request.method == 'POST':
+        categoria.delete()
+        return redirect('panel_categorias')
+    return render(request, 'tienda/confirmar_eliminar.html', {'categoria': categoria}) # Reusamos el template
